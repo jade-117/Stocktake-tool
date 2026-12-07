@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Tool &amp; Equipment Stocktake</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<h1>Tool &amp; Equipment Stocktake</h1>
+<p>Enter the actual quantity counted for each item. Entries save automatically on this device.</p>
+</header>
+<div class="bar"><div class="bar-in">
+<input type="search" id="q" placeholder="Search items" aria-label="Search items">
+<button id="finish" class="primary">Finish</button>
+<button id="print">Export PDF</button>
+<button id="clear">Clear quantities</button>
+<div class="confirm" id="confirm"><span>Clear every quantity?</span><button id="yes" class="primary">Yes, clear</button><button id="no">Cancel</button></div>
+<div class="mail" id="mail"><span id="mailmsg"></span><a class="btn" id="mailto" target="_blank" rel="noopener">Open email draft</a><button id="mailx">Close</button></div>
+<div class="count" id="count"></div>
+</div></div>
+<div class="wrap">
+<div class="meta">
+<div><label for="who">Counted by</label><input id="who" type="text"></div>
+<div><label for="when">Date</label><input id="when" type="date"></div>
+<div><label for="where">Location</label><input id="where" type="text"></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Item Description</th><th class="q">Required Qty</th><th class="q a">Actual Qty</th></tr></thead>
+<tbody id="rows"></tbody>
+</table><div class="empty" id="empty" hidden>No items match your search.</div></div>
+<div class="notes"><label for="notes">Notes / Comments</label><textarea id="notes" placeholder="Add any notes or comments"></textarea><div class="wc" id="wc">0 / 1000 words</div></div>
+</div>
+<script>
+const RAW=`10" shifter|6
+12" shifter|6
+15" shifter|6
+2ft Square|2
+4lb lump hammer (soft face)|8
+6mm Combination Spanner|3
+7 mm Combination Spanner|3
+8 mm Combination Spanner|3
+9 mm Combination Spanner|3
+10 mm Combination Spanner|3
+10lb sledge hammer|2
+11 mm Combination Spanner|3
+12 mm Combination Spanner|3
+13 mm Combination Spanner|3
+14 mm Combination Spanner|6
+15 mm Combination Spanner|3
+16 mm Combination Spanner|3
+17 mm Combination Spanner|3
+18 mm Combination Spanner|6
+19 mm Combination Spanner|6
+20 mm Combination Spanner|3
+21 mm Combination Spanner|3
+22 mm Combination Spanner|3
+24 mm Combination Spanner|6
+27 mm Combination Spanner|6
+30 mm Combination Spanner|6
+32 mm Combination Spanner|6
+32oz dead blow hammer|6
+36 mm Combination Spanner|6
+41 mm Combination Spanner|6
+46mmFlogging spanner|4
+50mm Flogging spanner|4
+55mm Flogging spanner|4
+60mm Flogging spanner|4
+65mm Flogging spanner|4
+300mm Combination square|3
+500mm F Clamp Aluminum|12
+Allan key set Imperial ball ended|6
+Allan key set metric ball ended|6
+Aluminium Straight Edge 2100|1
+Chipping Hammers|12
+Crow bar 1800mm|2
+Filter strap|1
+Folding ruler 1m|4
+Level 400mm|1
+Line Chaulk|3
+Multi grip 250mm|4
+Muti grip 400mm|4
+Paint Scraper|20
+Pliers (snub nose)|6
+Podgy bar 600mm|6
+Podgy Ratchet 24/30|6
+Podgy Ratchet 27/32|6
+Podgy Ratchet 32/36|6
+Podgy Ratcket 30/32|6
+Screw driver set 10pc|6
+Side cuters|6
+Tape measure - 8m|6
+Vice grips|6
+Wire brush|12
+1/2" drive  3" extension impact|6
+1/2" drive  7" extension impact|6
+1/2" drive female to 3/4" male adapter impact|6
+1/2" drive male to 3/4" female adapter impact|6
+1/2" drive universal impact|6
+3/4" drive 4" extension|6
+3/4" drive 7" extension|6
+3/4" drive 10" extension|6
+3/4" Drive Breaker bar ( 1000mm )|4
+3/4" drive universal|6
+65mm 3/4" drive socket impact|2
+1/2 Drive Ratchet|6
+10mm 1/2 drive socket impact|6
+12mm 1/2 drive socket impact|6
+13mm 1/2 drive socket impact|6
+14mm 1/2 drive socket impact|6
+16mm 1/2 drive socket impact|6
+17mm 1/2 drive socket impact|6
+18mm 1/2 drive socket impact|6
+19mm 1/2 drive deep socket impact|6
+19mm 1/2 drive socket impact|6
+21mm 1/2 drive socket impact|6
+24mm 1/2 drive deep socket impact|6
+24mm 1/2 drive socket impact|6
+24mm 3/4 drive  socket impact|6
+24mm 3/4 drive Deep socket impact|6
+27mm 3/4 drive  socket impact|6
+27mm 3/4 drive Deep socket impact|6
+30mm 3/4 drive  socket impact|6
+30mm 3/4 drive Deep socket impact|6
+32mm 3/4 drive  socket impact|6
+32mm 3/4 drive Deep socket impact|6
+36mm 3/4 drive Deep socket impact|6
+36mm 3/4 drive socket impact|6
+41mm 3/4 drive  socket impact|3
+41mm 3/4 drive Deep socket impact|2
+45mm 3/4 drive  socket impact|2
+45mm 3/4 drive Deep socket impact|2
+50mm 3/4 drive  socket impact|2
+50mm 3/4 drive Deep socket impact|2
+Hex socket Set 9Pce Imperial|4
+Hex socket Set 9Pce Metric|4
+Milwaukee 3/4 drive rattle gun - 18v|8
+Milwaukee Battery Grinder - 18v|6
+Milwaukee site light (lantern w/ flood)|6
+Milwaukee work light (magnetic)|6
+Milwaukke 18v battery 6Ah|15
+Milwaukke Die grinder - 18v|2
+Milwaukke Hammer/impact Drill - 18v|2
+Milwaukke Multi tool - 18v|1
+Milwaukke Reciprocating saw - 18v|1
+5" Angle grinder|6
+6 Bay battery charger|6
+10 amp Extension lead - braided|8
+10 amp RCD|8
+15 amp Extension lead - braided|3
+15 amp RCD|3
+150A welding leads extended length|6
+Jack Hammer - Kanga 900|3
+Mag drill|1
+Unimig 140A MMA welder|6
+Acet flashback ( hand piece )|4
+Acet flashback ( reg end )|4
+Acet hose connection|4
+Acet hose joiner|4
+Acet regulator|3
+Cigweld oxy/acet hose|3
+Cutting head|3
+Flint lighter|6
+Hose joiner|4
+Mixer|3
+Oxy flash back ( hand piece )|4
+Oxy Flash back ( reg end )|4
+Oxy hose connection|4
+Oxy hose joiner|4
+Oxy regualtor|3
+Oxy trolley|2
+Tip Cleaner|6
+125mm cutting disc, steel/stainless|250
+125mm grinding disc, steel|250
+1-13mm Drill bit set|2
+2.5mm 16TC electrodes 2.5kg|3
+3.2mm 16TC electrodes 5.0kg|4
+125mm flap disc|50
+Pins to suit 50mm ROTABORE|4
+ROTABORE - 14x50|1
+ROTABORE - 16x50|1
+ROTABORE - 18x50|1
+ROTABORE - 22x50|1
+ROTABORE - 24x50|1
+ROTABORE - 26x50|1
+ROTABORE - 28x50|1
+ROTABORE - 30x50|1
+Adjustable lanyard w/ shock absorber(fall restraint)|6
+Cigweld welding helmet auto tint|6
+Retractable interia reel (fall arrest)|6
+Span rope|1
+Speedglass welding helmet w/ Adflow|6
+Water container 20L|2
+Working at heights harness|20
+Dust mask, P2 (box)|5
+Earplugs, class 5, cord & no-cord (box 200pc)|5
+Face shield, clear|6
+Face shield, tint|6
+Gloves, chemical|10
+Gloves, cut resistant, L|100
+Gloves, cut resistant, M|50
+Gloves, cut resistant, S|20
+Gloves, cut resistant, XL|50
+Gloves, disposable|10
+Gloves, impact/vibration, L|100
+Gloves, impact/vibration, M|50
+Gloves, impact/vibration, S|20
+Gloves, impact/vibration, XL|50
+Goggles, clear (box)|1
+Safety glasses, clear (box)|4
+Safety glasses, tinted (box)|4
+Adflo main filter|10
+Adflo pre-filter|10
+Glove clips|100
+Welding Gloves (set)|10
+Welding hood|10
+Welding jacket|10
+Welding spats (set)|10
+1t 1metre sling|12
+1t 2metre sling|12
+2t 1metre sling|12
+2t 2metre sling|12
+2t 3metre sling|12
+3t 1metre sling|12
+3t 2metre sling|12
+3t 3metre sling|12
+Beam clamp 2T|4
+Chain Block - 1T-3M|4
+Chain Block - 1T-6M|4
+Chain Block - 2T-3M|4
+Chain Block - 2T-6M|4
+Chain Block - 3T-3M|2
+Chain Block - 3T-6M|2
+Come-along - 1.6T|5
+Come-along - 3.2T|5
+Roller lifters|4
+Shackle - 2T|10
+Shackle - 3.2T|10
+Shackle - 4.7T|10
+Shackle - 6.5T|10
+Shackle - 8.5T|10
+Tool lanyards|36
+Impact/hammer chisel set, 3pc|6
+50m Roll Shade cloth|2
+Die Grinder Burr set|2
+First Aid Kit|1
+Gang Box Yellow|6
+Lead hooks|50
+Milwaukke multi tool attatchments|2
+MISC - 15kg bag mixed rags|1
+Ratchet strap Lrg|4
+Recip saw Blades - all purpose|10
+Safety step|3`;
+const ITEMS=RAW.split("\n").map(l=>{const i=l.lastIndexOf("|");return{n:l.slice(0,i),r:l.slice(i+1)}});
+const KEY="stocktake-v1";
+let S={a:{},m:{}};
+try{const t=localStorage.getItem(KEY);if(t)S=JSON.parse(t)}catch(e){}
+if(!S.a)S.a={};if(!S.m)S.m={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const body=$("rows");
+ITEMS.forEach((it,i)=>{
+ const tr=document.createElement("tr");
+ const td1=document.createElement("td");td1.className="name";td1.textContent=it.n;
+ const td2=document.createElement("td");td2.className="q";td2.textContent=it.r;
+ const td3=document.createElement("td");td3.className="a";
+ const inp=document.createElement("input");inp.type="text";inp.inputMode="numeric";inp.autocomplete="off";
+ inp.setAttribute("aria-label","Actual quantity for "+it.n);inp.value=S.a[i]||"";
+ inp.addEventListener("input",()=>{S.a[i]=inp.value;save();mark(tr,it,inp.value);tally()});
+ td3.appendChild(inp);tr.append(td1,td2,td3);tr._i=i;tr._it=it;tr._inp=inp;body.appendChild(tr);mark(tr,it,inp.value);
+});
+function mark(tr,it,v){
+ v=v.trim();const n=parseFloat(v);
+ tr.classList.toggle("done",v!=="");
+ tr.classList.toggle("short",v!==""&&!isNaN(n)&&n<parseFloat(it.r));
+}
+function tally(){
+ const f=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
+ $("count").textContent=f+" of "+ITEMS.length+" items counted";
+}
+const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+["who","when","where"].forEach(k=>{
+ const e=$(k);e.value=S.m[k]||(k==="when"?localToday():"");
+ e.addEventListener("input",()=>{S.m[k]=e.value;save()});
+});
+$("q").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase().trim();let shown=0;
+ [...body.children].forEach(r=>{const ok=r._it.n.toLowerCase().includes(q);r.hidden=!ok;if(ok)shown++});
+ $("empty").hidden=shown>0;
+});
+function note(t){$("count").textContent=t;setTimeout(tally,4000)}
+function makePDF(){
+ const PW=595,PH=842,M=40,RH=16,X0=40,X1=420,X2=490,X3=555;
+ const esc=s=>String(s).replace(/[^\x20-\x7e]/g,"?").replace(/([\\()])/g,"\\$1");
+ const aw=(s,sz)=>String(s).length*sz*0.52;
+ const pages=[];let c,y;
+ const T=(x,yy,s,f,sz,col)=>c.push("BT /"+f+" "+sz+" Tf "+(col||"0 g")+" "+x+" "+yy+" Td ("+esc(s)+") Tj ET");
+ const head=()=>{
+  y-=RH;
+  c.push("0.12 0.42 0.31 rg "+X0+" "+y+" "+(X3-X0)+" "+RH+" re f");
+  T(X0+6,y+5,"Item Description","F2",9,"1 g");
+  T((X1+X2)/2-aw("Required Qty",9)/2,y+5,"Required Qty","F2",9,"1 g");
+  T((X2+X3)/2-aw("Actual Qty",9)/2,y+5,"Actual Qty","F2",9,"1 g");
+ };
+ const np=first=>{c=[];pages.push(c);y=PH-M;
+  if(first){
+   T(X0,y-12,"Tool & Equipment Stocktake","F2",15);y-=24;
+   const m=Object.assign({},S.m,{when:$("when").value});
+   T(X0,y-12,"Counted by: "+(m.who||"")+"     Date: "+(m.when||"")+"     Location: "+(m.where||""),"F1",10);y-=26;
+  }
+  head();
+ };
+ np(true);
+ ITEMS.forEach((it,i)=>{
+  if(y-RH<M+10)np(false);
+  y-=RH;
+  const a=(S.a[i]||"").trim(),n=parseFloat(a);
+  const short=a!==""&&!isNaN(n)&&n<parseFloat(it.r);
+  T(X0+6,y+5,it.n,"F1",9,short?"0.65 0.21 0.12 rg":"0 g");
+  T((X1+X2)/2-aw(it.r,9)/2,y+5,it.r,"F1",9);
+  if(a)T((X2+X3)/2-aw(a,9)/2,y+5,a.slice(0,10),"F1",9);
+  c.push("0.8 G 0.5 w "+X0+" "+y+" m "+X3+" "+y+" l S");
+  [X0,X1,X2,X3].forEach(x=>c.push(x+" "+y+" m "+x+" "+(y+RH)+" l S"));
+ });
+ const nt=(S.m.notes||"").trim();
+ if(nt){
+  const brk=()=>{c=[];pages.push(c);y=PH-M};
+  c=pages[pages.length-1];
+  if(y-RH*3<M+10)brk();
+  y-=RH+8;T(X0,y,"Notes / Comments","F2",10);y-=4;
+  nt.split(/\r?\n/).forEach(par=>{
+   let line="";
+   const flush=()=>{if(y-12<M+10)brk();y-=12;T(X0,y,line,"F1",9);line=""};
+   if(!par.trim()){if(y-12<M+10)brk();y-=12;return}
+   par.trim().split(/\s+/).forEach(w=>{const t=line?line+" "+w:w;if(aw(t,9)>X3-X0&&line){flush();line=w}else line=t});
+   flush();
+  });
+ }
+ pages.forEach((p,k)=>{c=p;const s="Page "+(k+1)+" of "+pages.length;T(X3-aw(s,8),22,s,"F1",8)});
+ const N=4+pages.length*2,o=[];
+ o[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ o[2]="<< /Type /Pages /Kids ["+pages.map((_,k)=>(5+2*k)+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
+ o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+ o[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+ pages.forEach((p,k)=>{
+  const s=p.join("\n");
+  o[5+2*k]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*k)+" 0 R >>";
+  o[6+2*k]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream";
+ });
+ let out="%PDF-1.4\n";const off=[];
+ for(let k=1;k<=N;k++){off[k]=out.length;out+=k+" 0 obj\n"+o[k]+"\nendobj\n"}
+ const xr=out.length;
+ out+="xref\n0 "+(N+1)+"\n0000000000 65535 f \n"+off.slice(1).map(v=>String(v).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+ return new Blob([out],{type:"application/pdf"});
+}
+const anchorSave=({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);return Promise.resolve()};
+let dl=null;
+try{if(typeof claude!=="undefined"&&claude&&claude.use)claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}catch(e){}
+const MAIL_TO="jade.gooley@madergroup.com.au";
+async function doExport(){
+ try{
+  const day=$("when").value||localToday();
+  const args={filename:"stocktake-"+day+".pdf",data:makePDF()};
+  await (dl?dl.save(args):anchorSave(args));
+  note("PDF saved.");
+  return args.filename;
+ }catch(e){
+  if(e&&e.code==="declined")return null;
+  note("Couldn\u2019t export the PDF. Try again.");
+  return null;
+ }
+}
+$("print").addEventListener("click",doExport);
+$("finish").addEventListener("click",async()=>{
+ const f=await doExport();if(!f)return;
+ const m=S.m,day=$("when").value||localToday();
+ const counted=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
+ const subj="Container Stocktake"+(m.where?" - "+m.where:"")+" - "+day;
+ const text="Hi,\n\nPlease find the stocktake attached ("+f+").\n\nCounted by: "+(m.who||"")+"\nLocation: "+(m.where||"")+"\nDate: "+day+"\nItems counted: "+counted+" of "+ITEMS.length+"\n";
+ $("mailto").href="mailto:"+MAIL_TO+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text);
+ $("mailmsg").textContent="PDF saved as "+f+". Open the email draft, attach the PDF from your downloads, then send.";
+ $("mail").classList.add("on");
+});
+$("mailx").addEventListener("click",()=>$("mail").classList.remove("on"));
+(function(){const r=document.documentElement,f=()=>{if(r.hasAttribute("data-theme"))r.removeAttribute("data-theme")};f();try{new MutationObserver(f).observe(r,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}})();
+const LIM=1000;
+function clipWords(t){let n=0;const re=/\S+/g;let x;while((x=re.exec(t))){if(++n>LIM)return t.slice(0,x.index).replace(/\s+$/,"")}return t}
+function wcount(t){const m=t.match(/\S+/g);return m?m.length:0}
+const nb=$("notes");
+function wc(){const n=wcount(nb.value);$("wc").textContent=n+" / "+LIM+" words";$("wc").classList.toggle("max",n>=LIM)}
+nb.value=clipWords(S.m.notes||"");wc();
+nb.addEventListener("input",()=>{const c=clipWords(nb.value);if(c!==nb.value)nb.value=c;S.m.notes=nb.value;save();wc()});
+$("clear").addEventListener("click",()=>{$("confirm").classList.add("on")});
+$("no").addEventListener("click",()=>{$("confirm").classList.remove("on")});
+$("yes").addEventListener("click",()=>{
+ S.a={};save();
+ [...body.children].forEach(r=>{r._inp.value="";mark(r,r._it,"")});
+ $("confirm").classList.remove("on");tally();
+});
+function setBar(){const b=document.querySelector(".bar");document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}
+setBar();
+try{new ResizeObserver(setBar).observe(document.querySelector(".bar"))}catch(e){window.addEventListener("resize",setBar)}
+tally();
+</script>
+</body>
+</html>
