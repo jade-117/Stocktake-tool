@@ -1,6 +1,5 @@
 :root{--bg:#0f2c59;--surface:#fff;--ink:#1a1a1a;--muted:#5b6670;--line:#cdd6dc;--accent:#fdb913;--accent-ink:#1a1a1a;--hl:#fff4d1;--warn:#b42318;--focus:#1a1a1a;--head:#1a1a1a;--head-ink:#fff;--on-bg:#fff;--on-bg-muted:#c3cfe0;--on-bg-warn:#ff9f94;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#151515;--surface:#1f1f1f;--ink:#f2f2f2;--muted:#a3abb2;--line:#343a3f;--accent:#fdb913;--accent-ink:#1a1a1a;--hl:#3a3015;--warn:#ff8a80;--focus:#fdb913;--head:#000;--head-ink:#fff;--on-bg:#f2f2f2;--on-bg-muted:#a3abb2;--on-bg-warn:#ff8a80;color-scheme:dark}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--on-bg);font:16px/1.4 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
