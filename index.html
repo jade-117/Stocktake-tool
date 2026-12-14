@@ -273,7 +273,7 @@
             Ratchet strap Lrg|4
             Recip saw Blades - all purpose|10
             Safety step|3`;
-            const ITEMS=RAW.split("\n").map(l=>{const i=l.lastIndexOf("|");return{n:l.slice(0,i),r:l.slice(i+1)}});
+            const ITEMS=RAW.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf("|");return{n:l.slice(0,i),r:l.slice(i+1)}});
             const KEY="stocktake-v1";
             let S={a:{},m:{}};
             try{const t=localStorage.getItem(KEY);if(t)S=JSON.parse(t)}catch(e){}
@@ -312,96 +312,96 @@
             });
             function note(t){$("count").textContent=t;setTimeout(tally,4000)}
             function makePDF(){
-            const PW=595,PH=842,M=40,RH=16,X0=40,X1=420,X2=490,X3=555;
-            const esc=s=>String(s).replace(/[\u2018\u2019\u201A\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...").replace(/\u00A0|\t/g," ").replace(/[^\x20-\x7e]/g,"?").replace(/([\\()])/g,"\\$1");
-            const aw=(s,sz)=>String(s).length*sz*0.52;
-            const pages=[];let c,y;
-            const T=(x,yy,s,f,sz,col)=>c.push("BT /"+f+" "+sz+" Tf "+(col||"0 g")+" "+x+" "+yy+" Td ("+esc(s)+") Tj ET");
-            const head=()=>{
-            y-=RH;
-            c.push("0.12 0.42 0.31 rg "+X0+" "+y+" "+(X3-X0)+" "+RH+" re f");
-            T(X0+6,y+5,"Item Description","F2",9,"1 g");
-            T((X1+X2)/2-aw("Required Qty",9)/2,y+5,"Required Qty","F2",9,"1 g");
-            T((X2+X3)/2-aw("Actual Qty",9)/2,y+5,"Actual Qty","F2",9,"1 g");
-            };
-            const np=first=>{c=[];pages.push(c);y=PH-M;
-            if(first){
-            T(X0,y-12,"Tool & Equipment Stocktake","F2",15);y-=24;
-            const m=Object.assign({},S.m,{when:$("when").value});
-            T(X0,y-12,"Counted by: "+(m.who||"")+"     Date: "+(m.when||"")+"     Asset: "+(m.where||""),"F1",10);y-=26;
-            }
-            head();
-            };
-            np(true);
-            ITEMS.forEach((it,i)=>{
-            if(y-RH<M+10)np(false);
-            y-=RH;
-            const a=(S.a[i]||"").trim(),n=parseFloat(a);
-            const short=a!==""&&!isNaN(n)&&n<parseFloat(it.r);
-            T(X0+6,y+5,it.n,"F1",9,short?"0.65 0.21 0.12 rg":"0 g");
-            T((X1+X2)/2-aw(it.r,9)/2,y+5,it.r,"F1",9);
-            if(a)T((X2+X3)/2-aw(a,9)/2,y+5,a.slice(0,10),"F1",9);
-            c.push("0.8 G 0.5 w "+X0+" "+y+" m "+X3+" "+y+" l S");
-            [X0,X1,X2,X3].forEach(x=>c.push(x+" "+y+" m "+x+" "+(y+RH)+" l S"));
-            });
-            const nt=(S.m.notes||"").trim();
-            if(nt){
-            const brk=()=>{c=[];pages.push(c);y=PH-M};
-            c=pages[pages.length-1];
-            if(y-RH*3<M+10)brk();
-            y-=RH+8;T(X0,y,"Notes / Comments","F2",10);y-=4;
-            nt.split(/\r?\n/).forEach(par=>{
-            let line="";
-            const flush=()=>{if(y-12<M+10)brk();y-=12;T(X0,y,line,"F1",9);line=""};
-            if(!par.trim()){if(y-12<M+10)brk();y-=12;return}
-            par.trim().split(/\s+/).forEach(w=>{const t=line?line+" "+w:w;if(aw(t,9)>X3-X0&&line){flush();line=w}else line=t});
-            flush();
-            });
-            }
-            pages.forEach((p,k)=>{c=p;const s="Page "+(k+1)+" of "+pages.length;T(X3-aw(s,8),22,s,"F1",8)});
-            const N=4+pages.length*2,o=[];
-            o[1]="<< /Type /Catalog /Pages 2 0 R >>";
-            o[2]="<< /Type /Pages /Kids ["+pages.map((_,k)=>(5+2*k)+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
-            o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
-            o[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
-            pages.forEach((p,k)=>{
-            const s=p.join("\n");
-            o[5+2*k]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*k)+" 0 R >>";
-            o[6+2*k]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream";
-            });
-            let out="%PDF-1.4\n";const off=[];
-            for(let k=1;k<=N;k++){off[k]=out.length;out+=k+" 0 obj\n"+o[k]+"\nendobj\n"}
-            const xr=out.length;
-            out+="xref\n0 "+(N+1)+"\n0000000000 65535 f \n"+off.slice(1).map(v=>String(v).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
-            return new Blob([out],{type:"application/pdf"});
+                const PW=595,PH=842,M=40,RH=16,X0=40,X1=420,X2=490,X3=555;
+                const esc=s=>String(s).replace(/[\u2018\u2019\u201A\u2032]/g,"'").replace(/[\u201C\u201D\u201E\u2033]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...").replace(/\u00A0|\t/g," ").replace(/[^\x20-\x7e]/g,"?").replace(/([\\()])/g,"\\$1");
+                const aw=(s,sz)=>String(s).length*sz*0.52;
+                const pages=[];let c,y;
+                const T=(x,yy,s,f,sz,col)=>c.push("BT /"+f+" "+sz+" Tf "+(col||"0 g")+" "+x+" "+yy+" Td ("+esc(s)+") Tj ET");
+                const head=()=>{
+                    y-=RH;
+                    c.push("0.12 0.42 0.31 rg "+X0+" "+y+" "+(X3-X0)+" "+RH+" re f");
+                    T(X0+6,y+5,"Item Description","F2",9,"1 g");
+                    T((X1+X2)/2-aw("Required Qty",9)/2,y+5,"Required Qty","F2",9,"1 g");
+                    T((X2+X3)/2-aw("Actual Qty",9)/2,y+5,"Actual Qty","F2",9,"1 g");
+                };
+                const np=first=>{c=[];pages.push(c);y=PH-M;
+                    if(first){
+                        T(X0,y-12,"Tool & Equipment Stocktake","F2",15);y-=24;
+                        const m={who:$("who").value,where:$("where").value,when:$("when").value};
+                        T(X0,y-12,"Counted by: "+(m.who||"")+"     Date: "+(m.when||"")+"     Asset: "+(m.where||""),"F1",10);y-=26;
+                    }
+                    head();
+                };
+                np(true);
+                ITEMS.forEach((it,i)=>{
+                    if(y-RH<M+10)np(false);
+                    y-=RH;
+                    const rw=body.children[i],a=String((rw&&rw._inp?rw._inp.value:S.a[i])||"").trim(),n=parseFloat(a);
+                    const short=a!==""&&!isNaN(n)&&n<parseFloat(it.r);
+                    T(X0+6,y+5,it.n,"F1",9,short?"0.65 0.21 0.12 rg":"0 g");
+                    T((X1+X2)/2-aw(it.r,9)/2,y+5,it.r,"F1",9);
+                    if(a)T((X2+X3)/2-aw(a,9)/2,y+5,a.slice(0,10),"F1",9);
+                    c.push("0.8 G 0.5 w "+X0+" "+y+" m "+X3+" "+y+" l S");
+                    [X0,X1,X2,X3].forEach(x=>c.push(x+" "+y+" m "+x+" "+(y+RH)+" l S"));
+                });
+                const nt=String($("notes").value||S.m.notes||"").trim();
+                if(nt){
+                    const brk=()=>{c=[];pages.push(c);y=PH-M};
+                    c=pages[pages.length-1];
+                    if(y-RH*3<M+10)brk();
+                    y-=RH+8;T(X0,y,"Notes / Comments","F2",10);y-=4;
+                    nt.split(/\r?\n/).forEach(par=>{
+                        let line="";
+                        const flush=()=>{if(y-12<M+10)brk();y-=12;T(X0,y,line,"F1",9);line=""};
+                        if(!par.trim()){if(y-12<M+10)brk();y-=12;return}
+                        par.trim().split(/\s+/).forEach(w=>{const t=line?line+" "+w:w;if(aw(t,9)>X3-X0&&line){flush();line=w}else line=t});
+                        flush();
+                    });
+                }
+                pages.forEach((p,k)=>{c=p;const s="Page "+(k+1)+" of "+pages.length;T(X3-aw(s,8),22,s,"F1",8)});
+                const N=4+pages.length*2,o=[];
+                o[1]="<< /Type /Catalog /Pages 2 0 R >>";
+                o[2]="<< /Type /Pages /Kids ["+pages.map((_,k)=>(5+2*k)+" 0 R").join(" ")+"] /Count "+pages.length+" >>";
+                o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+                o[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+                pages.forEach((p,k)=>{
+                    const s=p.join("\n");
+                    o[5+2*k]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+(6+2*k)+" 0 R >>";
+                    o[6+2*k]="<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream";
+                });
+                let out="%PDF-1.4\n";const off=[];
+                for(let k=1;k<=N;k++){off[k]=out.length;out+=k+" 0 obj\n"+o[k]+"\nendobj\n"}
+                const xr=out.length;
+                out+="xref\n0 "+(N+1)+"\n0000000000 65535 f \n"+off.slice(1).map(v=>String(v).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+                return new Blob([out],{type:"application/pdf"});
             }
             const anchorSave=({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);return Promise.resolve()};
             let dl=null;
             try{if(typeof claude!=="undefined"&&claude&&claude.use)claude.use("downloads").then(d=>{dl=d}).catch(()=>{})}catch(e){}
             const MAIL_TO="jade.gooley@madergroup.com.au";
             async function doExport(){
-            try{
-            const day=$("when").value||localToday();
-            const args={filename:"stocktake-"+day+".pdf",data:makePDF()};
-            await (dl?dl.save(args):anchorSave(args));
-            note("PDF saved.");
-            return args.filename;
-            }catch(e){
-            if(e&&e.code==="declined")return null;
-            note("Couldn\u2019t export the PDF. Try again.");
-            return null;
-            }
+                try{
+                    const day=$("when").value||localToday();
+                    const args={filename:"stocktake-"+day+".pdf",data:makePDF()};
+                    await (dl?dl.save(args):anchorSave(args));
+                    note("PDF saved.");
+                    return args.filename;
+                    }catch(e){
+                    if(e&&e.code==="declined")return null;
+                    note("Couldn\u2019t export the PDF. Try again.");
+                    return null;
+                }
             }
             $("print").addEventListener("click",doExport);
             $("finish").addEventListener("click",async()=>{
-            const f=await doExport();if(!f)return;
-            const m=S.m,day=$("when").value||localToday();
-            const counted=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
-            const subj="Container Stocktake"+(m.where?" - "+m.where:"")+" - "+day;
-            const text="Hi,\n\nPlease find the stocktake attached ("+f+").\n\nCounted by: "+(m.who||"")+"\nAsset: "+(m.where||"")+"\nDate: "+day+"\nItems counted: "+counted+" of "+ITEMS.length+"\n";
-            $("mailto").href="mailto:"+MAIL_TO+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text);
-            $("mailmsg").textContent="PDF saved as "+f+". Open the email draft, attach the PDF from your downloads, then send.";
-            $("mail").classList.add("on");
+                const f=await doExport();if(!f)return;
+                const m={who:$("who").value,where:$("where").value},day=$("when").value||localToday();
+                const counted=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
+                const subj="Container Stocktake"+(m.where?" - "+m.where:"")+" - "+day;
+                const text="Hi,\n\nPlease find the stocktake attached ("+f+").\n\nCounted by: "+(m.who||"")+"\nAsset: "+(m.where||"")+"\nDate: "+day+"\nItems counted: "+counted+" of "+ITEMS.length+"\n";
+                $("mailto").href="mailto:"+MAIL_TO+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text);
+                $("mailmsg").textContent="PDF saved as "+f+". Open the email draft, attach the PDF from your downloads, then send.";
+                $("mail").classList.add("on");
             });
             $("mailx").addEventListener("click",()=>$("mail").classList.remove("on"));
             (function(){const r=document.documentElement,f=()=>{if(r.hasAttribute("data-theme"))r.removeAttribute("data-theme")};f();try{new MutationObserver(f).observe(r,{attributes:true,attributeFilter:["data-theme"]})}catch(e){}})();
@@ -415,9 +415,9 @@
             $("clear").addEventListener("click",()=>{$("confirm").classList.add("on")});
             $("no").addEventListener("click",()=>{$("confirm").classList.remove("on")});
             $("yes").addEventListener("click",()=>{
-            S.a={};save();
-            [...body.children].forEach(r=>{r._inp.value="";mark(r,r._it,"")});
-            $("confirm").classList.remove("on");tally();
+                S.a={};save();
+                [...body.children].forEach(r=>{r._inp.value="";mark(r,r._it,"")});
+                $("confirm").classList.remove("on");tally();
             });
             function setBar(){const b=document.querySelector(".bar");document.documentElement.style.setProperty("--barh",b.offsetHeight+"px")}
             setBar();
