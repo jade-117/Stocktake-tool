@@ -282,33 +282,33 @@
             const $=id=>document.getElementById(id);
             const body=$("rows");
             ITEMS.forEach((it,i)=>{
-            const tr=document.createElement("tr");
-            const td1=document.createElement("td");td1.className="name";td1.textContent=it.n;
-            const td2=document.createElement("td");td2.className="q";td2.textContent=it.r;
-            const td3=document.createElement("td");td3.className="a";
-            const inp=document.createElement("input");inp.type="text";inp.inputMode="numeric";inp.autocomplete="off";
-            inp.setAttribute("aria-label","Actual quantity for "+it.n);inp.value=S.a[i]||"";
-            inp.addEventListener("input",()=>{S.a[i]=inp.value;save();mark(tr,it,inp.value);tally()});
-            td3.appendChild(inp);tr.append(td1,td2,td3);tr._i=i;tr._it=it;tr._inp=inp;body.appendChild(tr);mark(tr,it,inp.value);
+                const tr=document.createElement("tr");
+                const td1=document.createElement("td");td1.className="name";td1.textContent=it.n;
+                const td2=document.createElement("td");td2.className="q";td2.textContent=it.r;
+                const td3=document.createElement("td");td3.className="a";
+                const inp=document.createElement("input");inp.type="text";inp.inputMode="numeric";inp.autocomplete="off";
+                inp.setAttribute("aria-label","Actual quantity for "+it.n);inp.value=S.a[i]||"";
+                inp.addEventListener("input",()=>{S.a[i]=inp.value;save();mark(tr,it,inp.value);tally()});
+                td3.appendChild(inp);tr.append(td1,td2,td3);tr._i=i;tr._it=it;tr._inp=inp;body.appendChild(tr);mark(tr,it,inp.value);
             });
             function mark(tr,it,v){
-            v=v.trim();const n=parseFloat(v);
-            tr.classList.toggle("done",v!=="");
-            tr.classList.toggle("short",v!==""&&!isNaN(n)&&n<parseFloat(it.r));
+                v=v.trim();const n=parseFloat(v);
+                tr.classList.toggle("done",v!=="");
+                tr.classList.toggle("short",v!==""&&!isNaN(n)&&n<parseFloat(it.r));
             }
             function tally(){
-            const f=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
-            $("count").textContent=f+" of "+ITEMS.length+" items counted";
+                const f=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
+                $("count").textContent=f+" of "+ITEMS.length+" items counted";
             }
             const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
             ["who","when","where"].forEach(k=>{
-            const e=$(k);e.value=S.m[k]||(k==="when"?localToday():"");
-            e.addEventListener("input",()=>{S.m[k]=e.value;save()});
+                const e=$(k);e.value=S.m[k]||(k==="when"?localToday():"");
+                e.addEventListener("input",()=>{S.m[k]=e.value;save()});
             });
             $("q").addEventListener("input",e=>{
-            const q=e.target.value.toLowerCase().trim();let shown=0;
-            [...body.children].forEach(r=>{const ok=r._it.n.toLowerCase().includes(q);r.hidden=!ok;if(ok)shown++});
-            $("empty").hidden=shown>0;
+                const q=e.target.value.toLowerCase().trim();let shown=0;
+                [...body.children].forEach(r=>{const ok=r._it.n.toLowerCase().includes(q);r.hidden=!ok;if(ok)shown++});
+                $("empty").hidden=shown>0;
             });
             function note(t){$("count").textContent=t;setTimeout(tally,4000)}
             function makePDF(){
