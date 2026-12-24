@@ -10,8 +10,11 @@
 
     <body>
         <header>
-            <h1>Tooling Stocktake [WIP]</h1>
-            <p>Enter the quantity counted for each item and then select finish.</p>
+            <img class="logo" src="logo.png" alt="Mader Infrastructure">
+            <div>
+                <h1>Tooling Stocktake [WIP]</h1>
+                <p>Enter the quantity counted for each item and then select finish.</p>
+            </div>
         </header>
         <div class="bar">
             <div class="bar-in">
@@ -170,7 +173,7 @@
                 }
             }
             $("print").addEventListener("click",doExport);
-            $("finish").addEventListener("click",async()=>{
+            $("finish")?.addEventListener("click",async()=>{
                 const f=await doExport();if(!f)return;
                 const m={who:$("who").value,where:$("where").value},day=$("when").value||localToday();
                 const counted=[...body.children].filter(r=>r._inp.value.trim()!=="").length;
